@@ -2,6 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { AppLayout } from './layouts/AppLayout';
 import { api } from './services/api';
 import { DashboardStats, Project, HealthStatus } from './types';
+import { ProjectsPage } from './pages/ProjectsPage';
+import { AnalysisPage } from './pages/AnalysisPage';
+import { RulesPage } from './pages/RulesPage';
+import { ScenariosPage } from './pages/ScenariosPage';
+import { SimulationsPage } from './pages/SimulationsPage';
+import { ConsistencyPage } from './pages/ConsistencyPage';
+import { SettingsPage } from './pages/SettingsPage';
 import {
   FolderGit2,
   AlertTriangle,
@@ -11,6 +18,8 @@ import {
   Plus,
   RefreshCw,
   Sparkles,
+  ArrowRight,
+  ShieldCheck,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -19,10 +28,10 @@ export const App: React.FC = () => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [selectedScenarioId, setSelectedScenarioId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Load initial dashboard data
   const loadData = async () => {
     setLoading(true);
     setError(null);
@@ -49,7 +58,6 @@ export const App: React.FC = () => {
     loadData();
   }, []);
 
-  // Quick action: Seed Offline Inventory Manager Sample Project
   const handleCreateSampleProject = async () => {
     try {
       const sample = await api.createProject({
@@ -58,7 +66,7 @@ export const App: React.FC = () => {
         is_sample: true,
         supported_languages: ['python'],
       });
-      // Also add default stock invariant rule
+      // Add default stock invariant rule
       await api.createRule(sample.id, {
         name: 'Non-negative inventory',
         description: 'Authoritative stock must never drop below 0.',
@@ -74,6 +82,7 @@ export const App: React.FC = () => {
       });
       await loadData();
       setSelectedProjectId(sample.id);
+      setCurrentTab('analysis');
     } catch (err: any) {
       alert('Error creating sample project: ' + err.message);
     }
@@ -85,7 +94,6 @@ export const App: React.FC = () => {
       onTabChange={setCurrentTab}
       selectedProjectId={selectedProjectId}
     >
-      {/* Top Banner or Notification */}
       {error && (
         <div className="mb-6 p-4 rounded-lg bg-status-error/10 border border-status-error/30 text-status-error flex items-center justify-between">
           <div className="flex items-center space-x-2">
@@ -101,10 +109,9 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Dashboard View */}
+      {/* 1. Dashboard */}
       {currentTab === 'dashboard' && (
         <div className="space-y-6">
-          {/* Welcome / Header */}
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-bold text-white">Simulation & Synchronization Dashboard</h2>
@@ -168,6 +175,32 @@ export const App: React.FC = () => {
             </div>
           </div>
 
+          {/* Quick Workflow Action Card */}
+          <div className="p-6 rounded-xl bg-gradient-to-r from-card to-surface border border-accent-primary/30 flex items-center justify-between">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-accent-primary block mb-1">
+                Primary Demo Workflow
+              </span>
+              <h3 className="text-lg font-bold text-white">V3.1 Offline Inventory Manager Conflict & Replay</h3>
+              <p className="text-xs text-txt-secondary mt-1">
+                2 devices work offline selling 7 & 5 laptops from stock 10. Expose negative inventory under Unsafe Additive, then resolve via Validated Transactions.
+              </p>
+            </div>
+            <button
+              onClick={() => {
+                if (projects.length === 0) {
+                  handleCreateSampleProject();
+                } else {
+                  setCurrentTab('scenarios');
+                }
+              }}
+              className="flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-accent-primary text-background font-bold text-xs hover:bg-accent-primary/90 flex-shrink-0"
+            >
+              <span>Launch Demo Workflow</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+
           {/* Projects Overview List */}
           <div className="p-6 rounded-xl bg-card border border-[#1B2632]">
             <div className="flex items-center justify-between mb-4">
@@ -197,7 +230,10 @@ export const App: React.FC = () => {
                 {projects.map((p) => (
                   <div
                     key={p.id}
-                    onClick={() => setSelectedProjectId(p.id)}
+                    onClick={() => {
+                      setSelectedProjectId(p.id);
+                      setCurrentTab('simulations');
+                    }}
                     className={`py-3.5 flex items-center justify-between cursor-pointer rounded-lg px-3 transition-colors ${
                       selectedProjectId === p.id ? 'bg-surface/60' : 'hover:bg-surface/30'
                     }`}
@@ -226,22 +262,53 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Placeholder content for other tabs until Phase 4 */}
-      {currentTab !== 'dashboard' && (
-        <div className="p-8 rounded-xl bg-card border border-[#1B2632] text-center">
-          <PlaySquare className="h-10 w-10 text-accent-primary mx-auto mb-3" />
-          <h3 className="text-lg font-semibold text-white capitalize">{currentTab} Module</h3>
-          <p className="text-sm text-txt-secondary mt-1 max-w-md mx-auto">
-            This module is being connected during development phases. You can navigate back to Dashboard or select an active project.
-          </p>
-          <button
-            onClick={() => setCurrentTab('dashboard')}
-            className="mt-4 px-4 py-2 rounded-lg bg-accent-primary text-background text-xs font-semibold"
-          >
-            Back to Dashboard
-          </button>
-        </div>
+      {/* 2. Projects Module */}
+      {currentTab === 'projects' && (
+        <ProjectsPage
+          onSelectProject={(id) => {
+            setSelectedProjectId(id);
+            setCurrentTab('analysis');
+          }}
+          selectedProjectId={selectedProjectId}
+        />
       )}
+
+      {/* 3. Code Analysis Module */}
+      {currentTab === 'analysis' && (
+        <AnalysisPage selectedProjectId={selectedProjectId} />
+      )}
+
+      {/* 4. Business Rules Module */}
+      {currentTab === 'rules' && (
+        <RulesPage selectedProjectId={selectedProjectId} />
+      )}
+
+      {/* 5. Scenario Generator Module */}
+      {currentTab === 'scenarios' && (
+        <ScenariosPage
+          selectedProjectId={selectedProjectId}
+          onSelectScenario={(scenId) => {
+            setSelectedScenarioId(scenId);
+            setCurrentTab('simulations');
+          }}
+        />
+      )}
+
+      {/* 6. Simulations Module */}
+      {currentTab === 'simulations' && (
+        <SimulationsPage
+          selectedProjectId={selectedProjectId}
+          selectedScenarioId={selectedScenarioId}
+        />
+      )}
+
+      {/* 7. Consistency Reports Module */}
+      {currentTab === 'consistency' && (
+        <ConsistencyPage selectedProjectId={selectedProjectId} />
+      )}
+
+      {/* 8. Settings Module */}
+      {currentTab === 'settings' && <SettingsPage />}
     </AppLayout>
   );
 };

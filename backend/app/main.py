@@ -6,6 +6,10 @@ from app.api.health import router as health_router
 from app.api.projects import router as projects_router
 from app.api.uploads import router as uploads_router
 from app.api.rules import router as rules_router
+from app.api.scenarios import router as scenarios_router
+from app.api.simulations import router as simulations_router
+from app.api.analysis import router as analysis_router
+from app.api.reports import router as reports_router
 from app.api.dashboard import router as dashboard_router
 
 app = FastAPI(
@@ -23,11 +27,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include core routers
+# Register all API routers
 app.include_router(health_router)
 app.include_router(projects_router)
 app.include_router(uploads_router)
 app.include_router(rules_router)
+app.include_router(scenarios_router)
+app.include_router(simulations_router)
+app.include_router(analysis_router)
+app.include_router(reports_router)
 app.include_router(dashboard_router)
 
 @app.exception_handler(Exception)

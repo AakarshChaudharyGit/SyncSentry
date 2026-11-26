@@ -11,9 +11,9 @@
 |-------|------|--------|---------|-----------|
 | **0** | Inspection and Planning | 🟢 **COMPLETED** | Yes | Yes |
 | **1** | Architecture and Contracts | 🟢 **COMPLETED** | Yes | Yes |
-| **2** | Foundation | 🟡 **IN PROGRESS** | Yes | — |
-| 3 | Simulation Engine | ⬜ NOT STARTED | — | — |
-| 4 | Core Application | ⬜ NOT STARTED | — | — |
+| **2** | Foundation | 🟢 **COMPLETED** | Yes | Yes |
+| **3** | Simulation Engine | 🟢 **COMPLETED** | Yes | Yes |
+| **4** | Core Application | 🟡 **IN PROGRESS** | Yes | — |
 | 5 | AI Integration | ⬜ NOT STARTED | — | — |
 | 6 | Integration and Polish | ⬜ NOT STARTED | — | — |
 | 7 | Testing and Security | ⬜ NOT STARTED | — | — |
