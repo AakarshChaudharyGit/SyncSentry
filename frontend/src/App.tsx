@@ -20,6 +20,14 @@ import {
   Sparkles,
   ArrowRight,
   ShieldCheck,
+  Zap,
+  Radio,
+  Cpu,
+  Layers,
+  Activity,
+  Terminal,
+  Smartphone,
+  Server,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -62,7 +70,7 @@ export const App: React.FC = () => {
     try {
       const sample = await api.createProject({
         name: 'Offline Inventory Manager',
-        description: 'V3.1 Authoritative Demonstration: 2 offline devices selling laptops concurrently with stock 10.',
+        description: 'V3.1 Primary Benchmark: Laptop stock 10. Device A sells 7, Device B sells 5 offline.',
         is_sample: true,
         supported_languages: ['python'],
       });
@@ -76,17 +84,21 @@ export const App: React.FC = () => {
         checkpoint: 'after_commit',
         severity: 'critical',
         source_type: 'heuristic',
-        evidence: 'inventory.py: update_stock() checks delta against current inventory',
+        evidence: 'inventory.py: update_stock() validates delta against stock',
         confidence: 0.98,
         approval_status: 'approved',
       });
       await loadData();
       setSelectedProjectId(sample.id);
-      setCurrentTab('analysis');
+      setCurrentTab('scenarios');
     } catch (err: any) {
-      alert('Error creating sample project: ' + err.message);
+      alert('Error initializing sample project: ' + err.message);
     }
   };
+
+  const totalSims = stats?.total_simulations || 0;
+  const passedSims = stats?.passed_simulations || 0;
+  const healthRate = totalSims > 0 ? Math.round((passedSims / totalSims) * 100) : 100;
 
   return (
     <AppLayout
@@ -95,167 +107,270 @@ export const App: React.FC = () => {
       selectedProjectId={selectedProjectId}
     >
       {error && (
-        <div className="mb-6 p-4 rounded-lg bg-status-error/10 border border-status-error/30 text-status-error flex items-center justify-between">
+        <div className="mb-6 p-4 rounded-lg bg-status-error/10 border border-status-error/30 text-status-error flex items-center justify-between font-mono text-xs">
           <div className="flex items-center space-x-2">
-            <AlertTriangle className="h-5 w-5 flex-shrink-0" />
-            <span className="text-sm font-medium">{error}</span>
+            <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+            <span>CRITICAL: {error}</span>
           </div>
           <button
             onClick={loadData}
-            className="px-3 py-1 rounded bg-status-error/20 hover:bg-status-error/30 text-xs font-semibold"
+            className="px-3 py-1 rounded bg-status-error/20 hover:bg-status-error/30 font-bold"
           >
-            Retry Connection
+            RECONNECT
           </button>
         </div>
       )}
 
-      {/* 1. Dashboard */}
+      {/* 1. SIGNATURE DASHBOARD */}
       {currentTab === 'dashboard' && (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-white">Simulation & Synchronization Dashboard</h2>
-              <p className="text-sm text-txt-secondary mt-1">
-                Tagline: <span className="text-accent-primary font-medium">Make Sync Bugs Reproducible Before Users Find Them.</span>
-              </p>
-            </div>
-            <div className="flex space-x-3">
-              <button
-                onClick={loadData}
-                disabled={loading}
-                className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-card hover:bg-surface border border-[#1B2632] text-xs font-medium text-txt-secondary hover:text-white transition-colors"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-                <span>Refresh</span>
-              </button>
-              <button
-                onClick={handleCreateSampleProject}
-                className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg bg-accent-primary hover:bg-accent-primary/90 text-background font-semibold text-xs transition-colors shadow-sm"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Load Offline Inventory Manager</span>
-              </button>
+        <div className="space-y-8">
+          {/* Editorial Welcome Header */}
+          <div className="relative border-b border-border pb-8">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div className="space-y-3 max-w-3xl">
+                <div className="flex items-center space-x-2">
+                  <span className="cyber-tag px-2 py-0.5 rounded bg-accent-lime/10 text-accent-lime border border-accent-lime/30">
+                    PROTOCOL 13TH · 2026
+                  </span>
+                  <span className="cyber-tag text-txt-muted font-mono">
+                    DISCRETE EVENT VERIFICATION
+                  </span>
+                </div>
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-extrabold text-white tracking-tight leading-[1.1]">
+                  Make Sync Bugs Reproducible <br />
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent-lime via-accent-cyan to-accent-violet">
+                    Before Users Find Them.
+                  </span>
+                </h1>
+                <p className="text-sm text-txt-secondary max-w-2xl leading-relaxed">
+                  Autonomous synchronization testing platform for offline-first applications. 
+                  Model multi-device concurrency, detect state corruption, and reproduce exact event interleavings with bit-identical replay.
+                </p>
+              </div>
+
+              <div className="flex items-center space-x-3 flex-shrink-0">
+                <button
+                  onClick={loadData}
+                  disabled={loading}
+                  className="p-2.5 rounded-lg bg-surface border border-border text-txt-secondary hover:text-white hover:border-border-bright transition-colors"
+                  title="Refresh telemetry"
+                >
+                  <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin text-accent-lime' : ''}`} />
+                </button>
+                <button
+                  onClick={handleCreateSampleProject}
+                  className="cyber-panel px-5 py-2.5 rounded-lg bg-accent-lime text-black font-tech font-bold text-xs hover:shadow-glow-lime hover:bg-[#d6ff70] transition-all flex items-center space-x-2"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  <span>LAUNCH PRIMARY DEMO</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Metric Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 rounded-xl bg-card border border-[#1B2632]">
-              <span className="text-xs font-medium text-txt-muted uppercase tracking-wider">Total Projects</span>
-              <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-white">{stats?.total_projects || 0}</span>
-                <span className="text-xs px-2 py-0.5 rounded bg-accent-secondary/10 text-accent-secondary">
-                  {stats?.analyzed_projects || 0} analyzed
+          {/* Asymmetrical Metric Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {/* Primary Consistency Health Card (Col-span 2) */}
+            <div className="cyber-panel p-6 rounded-xl md:col-span-2 lg:col-span-2 relative overflow-hidden group">
+              <div className="flex items-start justify-between">
+                <div>
+                  <span className="cyber-tag text-txt-muted block mb-1">SYSTEM HEALTH STATUS</span>
+                  <h3 className="text-lg font-tech font-bold text-white">Authoritative Convergence Ratio</h3>
+                </div>
+                <div className="flex items-center space-x-1.5 px-2.5 py-1 rounded bg-surface-elevated border border-border text-[11px] font-mono text-accent-lime">
+                  <Activity className="h-3.5 w-3.5" />
+                  <span>{healthRate}% NOMINAL</span>
+                </div>
+              </div>
+
+              <div className="mt-6 flex items-baseline space-x-4">
+                <span className="text-4xl lg:text-5xl font-mono font-extrabold text-white tracking-tight">
+                  {stats?.passed_simulations || 0}
+                  <span className="text-lg text-txt-muted font-normal"> / {totalSims}</span>
                 </span>
+                <span className="text-xs font-mono text-status-success font-medium">Clean Convergences</span>
+              </div>
+
+              <div className="mt-5 w-full bg-surface-elevated rounded-full h-2 overflow-hidden border border-border">
+                <div
+                  className="bg-accent-lime h-full transition-all duration-500 shadow-glow-lime"
+                  style={{ width: `${healthRate}%` }}
+                />
+              </div>
+
+              <div className="mt-4 flex items-center justify-between text-xs font-mono text-txt-muted">
+                <span>Total Violations: <strong className="text-status-error">{stats?.confirmed_violations || 0}</strong></span>
+                <span>Active Projects: <strong className="text-white">{stats?.total_projects || 0}</strong></span>
               </div>
             </div>
 
-            <div className="p-5 rounded-xl bg-card border border-[#1B2632]">
-              <span className="text-xs font-medium text-txt-muted uppercase tracking-wider">Simulations Executed</span>
-              <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-white">{stats?.total_simulations || 0}</span>
-                <span className="text-xs text-txt-muted">Discrete-event</span>
+            {/* Discrete Sim Counter */}
+            <div className="cyber-panel p-6 rounded-xl flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between text-txt-muted mb-2">
+                  <span className="cyber-tag">TOTAL SIMULATIONS</span>
+                  <Cpu className="h-4 w-4 text-accent-violet" />
+                </div>
+                <div className="text-4xl font-mono font-extrabold text-white tracking-tight">
+                  {stats?.total_simulations || 0}
+                </div>
+                <p className="text-xs text-txt-secondary mt-1">Discrete-event executions</p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-border/80 flex items-center justify-between text-[11px] font-mono text-txt-muted">
+                <span>Deterministic Seed:</span>
+                <span className="text-accent-cyan font-bold">42</span>
               </div>
             </div>
 
-            <div className="p-5 rounded-xl bg-card border border-[#1B2632]">
-              <span className="text-xs font-medium text-txt-muted uppercase tracking-wider">Clean Convergences</span>
-              <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-status-success">{stats?.passed_simulations || 0}</span>
-                <CheckCircle2 className="h-5 w-5 text-status-success" />
+            {/* Violation Flag Counter */}
+            <div className="cyber-panel p-6 rounded-xl flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between text-txt-muted mb-2">
+                  <span className="cyber-tag">INVARIANT ANOMALIES</span>
+                  <XCircle className="h-4 w-4 text-status-error" />
+                </div>
+                <div className="text-4xl font-mono font-extrabold text-status-error tracking-tight">
+                  {stats?.confirmed_violations || 0}
+                </div>
+                <p className="text-xs text-txt-secondary mt-1">Confirmed broken rules</p>
               </div>
-            </div>
-
-            <div className="p-5 rounded-xl bg-card border border-[#1B2632]">
-              <span className="text-xs font-medium text-txt-muted uppercase tracking-wider">Confirmed Invariant Violations</span>
-              <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-status-error">{stats?.confirmed_violations || 0}</span>
-                <XCircle className="h-5 w-5 text-status-error" />
+              <div className="mt-4 pt-3 border-t border-border/80 flex items-center justify-between text-[11px] font-mono text-txt-muted">
+                <span>Audit Safety:</span>
+                <span className="text-status-success font-bold">ACTIVE</span>
               </div>
             </div>
           </div>
 
-          {/* Quick Workflow Action Card */}
-          <div className="p-6 rounded-xl bg-gradient-to-r from-card to-surface border border-accent-primary/30 flex items-center justify-between">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-accent-primary block mb-1">
-                Primary Demo Workflow
-              </span>
-              <h3 className="text-lg font-bold text-white">V3.1 Offline Inventory Manager Conflict & Replay</h3>
-              <p className="text-xs text-txt-secondary mt-1">
-                2 devices work offline selling 7 & 5 laptops from stock 10. Expose negative inventory under Unsafe Additive, then resolve via Validated Transactions.
-              </p>
+          {/* Interactive Benchmark Demonstration Pipeline Banner */}
+          <div className="cyber-panel p-6 rounded-xl border border-accent-lime/30 bg-cyber-gradient relative overflow-hidden">
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+              <div className="space-y-2 max-w-xl">
+                <div className="flex items-center space-x-2">
+                  <span className="cyber-tag px-2 py-0.5 rounded bg-accent-lime text-black font-bold">
+                    PRIMARY DEMO PIPELINE
+                  </span>
+                  <span className="text-xs font-mono text-txt-muted">V3.1 Inventory Manager</span>
+                </div>
+                <h3 className="text-xl font-display font-bold text-white tracking-tight">
+                  Concurrent Offline Sales Interleaving
+                </h3>
+                <p className="text-xs text-txt-secondary leading-relaxed">
+                  Device A sells 7 and Device B sells 5 offline from stock 10. 
+                  Demonstrate negative inventory under Unsafe Additive, then resolve deterministically via Validated Transactions.
+                </p>
+              </div>
+
+              {/* Node Visual preview */}
+              <div className="hidden sm:flex items-center space-x-3 p-3 rounded-lg bg-surface-elevated border border-border font-mono text-xs">
+                <div className="flex flex-col items-center px-3 py-1.5 rounded bg-surface border border-border">
+                  <Smartphone className="h-4 w-4 text-accent-cyan mb-1" />
+                  <span className="font-bold text-white">Dev A</span>
+                  <span className="text-[10px] text-txt-muted">-7 Sale</span>
+                </div>
+                <span className="text-accent-lime font-bold">⚡</span>
+                <div className="flex flex-col items-center px-3 py-1.5 rounded bg-surface border border-accent-lime/40 shadow-glow-lime">
+                  <Server className="h-4 w-4 text-accent-lime mb-1" />
+                  <span className="font-bold text-white">Stock 10</span>
+                  <span className="text-[10px] text-accent-lime font-bold">P101</span>
+                </div>
+                <span className="text-accent-lime font-bold">⚡</span>
+                <div className="flex flex-col items-center px-3 py-1.5 rounded bg-surface border border-border">
+                  <Smartphone className="h-4 w-4 text-accent-violet mb-1" />
+                  <span className="font-bold text-white">Dev B</span>
+                  <span className="text-[10px] text-txt-muted">-5 Sale</span>
+                </div>
+              </div>
+
+              <button
+                onClick={() => {
+                  if (projects.length === 0) {
+                    handleCreateSampleProject();
+                  } else {
+                    setCurrentTab('simulations');
+                  }
+                }}
+                className="px-5 py-3 rounded-lg bg-accent-lime text-black font-tech font-bold text-xs hover:bg-[#d6ff70] hover:shadow-glow-lime transition-all flex items-center space-x-2 flex-shrink-0"
+              >
+                <span>OPEN SIMULATOR</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
             </div>
-            <button
-              onClick={() => {
-                if (projects.length === 0) {
-                  handleCreateSampleProject();
-                } else {
-                  setCurrentTab('scenarios');
-                }
-              }}
-              className="flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-accent-primary text-background font-bold text-xs hover:bg-accent-primary/90 flex-shrink-0"
-            >
-              <span>Launch Demo Workflow</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
           </div>
 
-          {/* Projects Overview List */}
-          <div className="p-6 rounded-xl bg-card border border-[#1B2632]">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-white">Active Projects</h3>
+          {/* Active Projects Table / Explorer */}
+          <div className="cyber-panel p-6 rounded-xl">
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
+              <div>
+                <span className="cyber-tag text-txt-muted block">CODEBASES & WORKSPACES</span>
+                <h3 className="text-base font-tech font-bold text-white">Configured Projects ({projects.length})</h3>
+              </div>
               <button
                 onClick={() => setCurrentTab('projects')}
-                className="text-xs text-accent-primary hover:underline font-medium"
+                className="text-xs font-mono text-accent-lime hover:underline font-bold flex items-center space-x-1"
               >
-                Manage All Projects →
+                <span>PROJECT MANAGER</span>
+                <span>→</span>
               </button>
             </div>
 
             {projects.length === 0 ? (
-              <div className="text-center py-12 border border-dashed border-[#1B2632] rounded-lg">
+              <div className="text-center py-12 border border-dashed border-border rounded-lg bg-surface-subtle">
                 <FolderGit2 className="h-10 w-10 text-txt-muted mx-auto mb-3" />
-                <p className="text-sm font-medium text-white">No projects found</p>
-                <p className="text-xs text-txt-muted mt-1">Get started by loading the primary demonstration project or uploading code.</p>
+                <p className="text-sm font-tech font-bold text-white">No Projects Initialized</p>
+                <p className="text-xs text-txt-muted mt-1 max-w-sm mx-auto">
+                  Initialize the primary demonstration benchmark or import an offline-first codebase.
+                </p>
                 <button
                   onClick={handleCreateSampleProject}
-                  className="mt-4 px-4 py-2 rounded-lg bg-accent-primary text-background font-semibold text-xs"
+                  className="mt-4 px-4 py-2 rounded-lg bg-accent-lime text-black font-tech font-bold text-xs hover:shadow-glow-lime"
                 >
                   Load Offline Inventory Manager
                 </button>
               </div>
             ) : (
-              <div className="divide-y divide-[#1B2632]">
-                {projects.map((p) => (
-                  <div
-                    key={p.id}
-                    onClick={() => {
-                      setSelectedProjectId(p.id);
-                      setCurrentTab('simulations');
-                    }}
-                    className={`py-3.5 flex items-center justify-between cursor-pointer rounded-lg px-3 transition-colors ${
-                      selectedProjectId === p.id ? 'bg-surface/60' : 'hover:bg-surface/30'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center space-x-2">
-                        <span className="text-sm font-semibold text-white">{p.name}</span>
-                        {p.is_sample && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-accent-secondary/10 text-accent-secondary border border-accent-secondary/30">
-                            Demo Sample
-                          </span>
-                        )}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {projects.map((p) => {
+                  const isSelected = selectedProjectId === p.id;
+                  return (
+                    <div
+                      key={p.id}
+                      onClick={() => {
+                        setSelectedProjectId(p.id);
+                        setCurrentTab('simulations');
+                      }}
+                      className={`p-4 rounded-lg cursor-pointer transition-all border ${
+                        isSelected
+                          ? 'bg-surface-elevated border-accent-lime shadow-glow-lime/20'
+                          : 'bg-surface-subtle hover:bg-surface-elevated border-border'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <div className="flex items-center space-x-2">
+                            <span className="font-tech font-bold text-white text-sm">{p.name}</span>
+                            {p.is_sample && (
+                              <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/30">
+                                BENCHMARK
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-txt-secondary mt-1 line-clamp-1">
+                            {p.description || 'No description configured.'}
+                          </p>
+                        </div>
+                        <span className="cyber-tag text-[9px] px-2 py-0.5 rounded bg-surface border border-border text-txt-muted">
+                          {p.status}
+                        </span>
                       </div>
-                      <p className="text-xs text-txt-secondary mt-0.5 line-clamp-1">{p.description || 'No description provided.'}</p>
+
+                      <div className="mt-3 pt-2.5 border-t border-border/80 flex items-center justify-between text-[11px] font-mono text-txt-muted">
+                        <span>{p.rule_count} Rules</span>
+                        <span>{p.scenario_count} Scenarios</span>
+                        <span>{p.simulation_count} Executions</span>
+                      </div>
                     </div>
-                    <div className="flex items-center space-x-4 text-xs text-txt-muted">
-                      <span>{p.rule_count} rules</span>
-                      <span>{p.scenario_count} scenarios</span>
-                      <span>{p.simulation_count} runs</span>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
