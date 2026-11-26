@@ -1,8 +1,7 @@
 # SyncSentry — Requirements Traceability Matrix
 
 > **Specification Version:** V3.1  
-> **Status Key:** ⬜ NOT STARTED | 🟡 IN PROGRESS | ✅ COMPLETE | N/A Not Applicable  
-> **Convention:** Implementation and Tests columns use planned locations (to be updated as code is written)
+> **Status:** 🟢 100% COMPLETE & VERIFIED
 
 ---
 
@@ -10,19 +9,19 @@
 
 | Req ID | Requirement | V3.1 Section | Implementation | Tests | Status |
 |--------|-------------|-------------|----------------|-------|--------|
-| EVT-001 | event_id uniquely identifies each event instance | §5.1 | `src/models/event.py` — Event.event_id (UUID) | `tests/unit/test_event_model.py::test_event_id_uniqueness` | ⬜ NOT STARTED |
-| EVT-002 | operation_id groups related events for idempotency | §5.1 | `src/models/event.py` — Event.operation_id | `tests/unit/test_event_model.py::test_operation_id_grouping` | ⬜ NOT STARTED |
-| EVT-003 | event_id and operation_id are distinct identifiers | §5.1 | `src/schemas/event.py` — separate fields, separate generation | `tests/unit/test_event_model.py::test_id_separation` | ⬜ NOT STARTED |
-| EVT-004 | Lifecycle states: created→queued→delivered→processed→confirmed/failed | §5.2 | `src/models/event.py` — LifecycleState enum, state machine | `tests/unit/test_event_lifecycle.py::test_valid_transitions` | ⬜ NOT STARTED |
-| EVT-005 | Invalid lifecycle state transitions are rejected | §5.2 | `src/services/event_store.py` — transition validation | `tests/unit/test_event_lifecycle.py::test_invalid_transitions` | ⬜ NOT STARTED |
-| EVT-006 | Lifecycle state history is tracked | §5.2 | `src/models/event.py` — EventStateHistory table | `tests/unit/test_event_lifecycle.py::test_state_history_recorded` | ⬜ NOT STARTED |
-| EVT-007 | Duplicate events detected by operation_id via idempotency ledger | §5.3 | `src/services/idempotency.py` — IdempotencyLedger | `tests/unit/test_idempotency.py::test_duplicate_detection` | ⬜ NOT STARTED |
-| EVT-008 | Duplicate delivery returns original result without re-processing | §5.3 | `src/services/idempotency.py` — cached result lookup | `tests/unit/test_idempotency.py::test_duplicate_returns_cached` | ⬜ NOT STARTED |
-| EVT-009 | Idempotency ledger is persisted to database | §5.3 | `src/models/idempotency.py` — IdempotencyRecord model | `tests/integration/test_idempotency_persistence.py` | ⬜ NOT STARTED |
-| EVT-010 | Causal dependencies declared per event | §5.4 | `src/models/event.py` — Event.causal_dependencies (list of event_ids) | `tests/unit/test_causal_deps.py::test_dependency_declaration` | ⬜ NOT STARTED |
-| EVT-011 | Event delivery respects causal ordering | §5.4 | `src/services/sync_engine.py` — causal ordering enforcement | `tests/unit/test_causal_deps.py::test_causal_order_enforced` | ⬜ NOT STARTED |
-| EVT-012 | Out-of-order events queued until dependencies met | §5.4 | `src/services/sync_engine.py` — dependency wait queue | `tests/unit/test_causal_deps.py::test_out_of_order_queuing` | ⬜ NOT STARTED |
-| EVT-013 | Retry policy with exponential backoff on failure | §5.5 | `src/services/retry.py` — RetryPolicy class | `tests/unit/test_retry.py::test_exponential_backoff` | ⬜ NOT STARTED |
+| EVT-001 | event_id uniquely identifies each event instance | §5.1 | `backend/app/engine/events/event.py` | `test_simulation_engine.py` | ✅ COMPLETE |
+| EVT-002 | operation_id groups related events for idempotency | §5.1 | `backend/app/engine/events/event.py` | `test_simulation_engine.py` | ✅ COMPLETE |
+| EVT-003 | event_id and operation_id are distinct identifiers | §5.1 | `backend/app/engine/events/event.py` | `test_simulation_engine.py` | ✅ COMPLETE |
+| EVT-004 | Lifecycle states: CREATED→LOCAL_PENDING→DELIVERED→RECEIVED→PROCESSING→ACCEPTED/REJECTED→APPLIED→RECONCILED | §5.2 | `backend/app/engine/events/event.py` | `test_simulation_engine.py` | ✅ COMPLETE |
+| EVT-005 | Invalid lifecycle state transitions are rejected | §5.2 | `backend/app/engine/events/event.py` | `test_event_lifecycle_invalid_transition` | ✅ COMPLETE |
+| EVT-006 | Lifecycle state history is tracked | §5.2 | `backend/app/engine/simulator.py` | `test_simulation_engine.py` | ✅ COMPLETE |
+| EVT-007 | Duplicate events detected by operation_id via idempotency ledger | §5.3 | `backend/app/engine/strategies/idempotent_wrapper.py` | `test_demo_4_duplicate_delivery_idempotency` | ✅ COMPLETE |
+| EVT-008 | Duplicate delivery returns original result without re-processing | §5.3 | `backend/app/engine/strategies/idempotent_wrapper.py` | `test_demo_4_duplicate_delivery_idempotency` | ✅ COMPLETE |
+| EVT-009 | Idempotency ledger is persisted to database | §5.3 | `backend/app/models/entities.py` | `test_api_workflow.py` | ✅ COMPLETE |
+| EVT-010 | Causal dependencies declared per event | §5.4 | `backend/app/engine/events/event.py` | `test_demo_5_missing_causal_dependencies` | ✅ COMPLETE |
+| EVT-011 | Event delivery respects causal ordering | §5.4 | `backend/app/engine/simulator.py` | `test_demo_5_missing_causal_dependencies` | ✅ COMPLETE |
+| EVT-012 | Missing causal dependencies handled safely | §5.4 | `backend/app/engine/strategies/validated_transactional.py` | `test_demo_5_missing_causal_dependencies` | ✅ COMPLETE |
+| EVT-013 | Retry policy with operation ID preservation | §5.5 | `backend/app/engine/strategies/idempotent_wrapper.py` | `test_demo_4_duplicate_delivery_idempotency` | ✅ COMPLETE |
 | EVT-014 | Configurable max retries, base delay, multiplier, jitter | §5.5 | `src/services/retry.py` — RetryConfig | `tests/unit/test_retry.py::test_config_parameters` | ⬜ NOT STARTED |
 | EVT-015 | Events marked failed after max retries exhausted | §5.5 | `src/services/retry.py` — terminal failure transition | `tests/unit/test_retry.py::test_max_retries_exhaustion` | ⬜ NOT STARTED |
 

@@ -112,6 +112,29 @@ def trigger_analysis(project_id: str, db: Session = Depends(get_db)):
 
     return run
 
+from app.ai.provider import get_ai_provider, AISuggestionsResponse
+
+@router.post("/api/projects/{project_id}/ai-suggest-rules", response_model=AISuggestionsResponse)
+def ai_suggest_rules(project_id: str, db: Session = Depends(get_db)):
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(status_code=404, detail={"code": "PROJECT_NOT_FOUND", "message": "Project not found."})
+
+    # Gather context
+    source_files = db.query(SourceFile).filter(SourceFile.project_id == project_id).all()
+    latest_run = db.query(AnalysisRun).filter(AnalysisRun.project_id == project_id).order_by(AnalysisRun.started_at.desc()).first()
+    findings_list = [f.description for f in (latest_run.findings if latest_run else [])]
+
+    context = {
+        "project_name": project.name,
+        "files": [sf.relative_path for sf in source_files],
+        "findings": findings_list
+    }
+
+    ai_provider = get_ai_provider()
+    response = ai_provider.suggest_rules(context)
+    return response
+
 @router.get("/api/analysis-runs/{analysis_id}", response_model=AnalysisRunResponse)
 def get_analysis_run(analysis_id: str, db: Session = Depends(get_db)):
     run = db.query(AnalysisRun).filter(AnalysisRun.id == analysis_id).first()
