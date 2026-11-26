@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  syncsentry:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: syncsentry-app
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - DEBUG=false
+      - DATABASE_URL=sqlite:////app/backend/data/syncsentry.db
+    volumes:
+      - syncsentry-data:/app/backend/data
+
+volumes:
+  syncsentry-data:
