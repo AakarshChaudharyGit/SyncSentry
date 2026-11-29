@@ -1,0 +1,18 @@
+{
+  "initial_task": {
+    "title": "Draft",
+    "version": 0
+  },
+  "updates": [
+    {
+      "expected_version": 0,
+      "title": "Device A"
+    },
+    {
+      "expected_version": 0,
+      "title": "Device B"
+    }
+  ],
+  "expected_accepted_updates": 1,
+  "faulty_observed_accepted_updates": 2
+}

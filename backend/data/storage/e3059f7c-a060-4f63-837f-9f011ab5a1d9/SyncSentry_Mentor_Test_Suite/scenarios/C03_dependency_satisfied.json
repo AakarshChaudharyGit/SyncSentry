@@ -1,0 +1,15 @@
+{
+  "case_id": "C03",
+  "name": "Dependency already satisfied",
+  "expected_class": "CLEAN",
+  "event": {
+    "event_id": "event-B",
+    "depends_on": [
+      "event-A"
+    ]
+  },
+  "applied_events": [
+    "event-A"
+  ],
+  "expected_status": "APPLIED"
+}

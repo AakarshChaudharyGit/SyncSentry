@@ -1,0 +1,9 @@
+{
+  "case_id": "C04",
+  "name": "Booking within remaining capacity",
+  "expected_class": "CLEAN",
+  "capacity": 5,
+  "already_booked": 2,
+  "requested": 3,
+  "expected_confirmed": 5
+}

@@ -1,0 +1,17 @@
+{
+  "initial_stock": 10,
+  "deliveries": [
+    {
+      "event_id": "delivery-1",
+      "operation_id": "sale-42",
+      "quantity": 4
+    },
+    {
+      "event_id": "delivery-2",
+      "operation_id": "sale-42",
+      "quantity": 4
+    }
+  ],
+  "expected_final_stock": 6,
+  "faulty_observed_stock": 2
+}

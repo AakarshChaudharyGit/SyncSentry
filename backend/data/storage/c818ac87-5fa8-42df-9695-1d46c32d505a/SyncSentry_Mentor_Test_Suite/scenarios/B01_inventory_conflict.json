@@ -1,0 +1,37 @@
+{
+  "case_id": "B01",
+  "name": "Inventory offline sales conflict",
+  "expected_class": "FAULTY",
+  "initial_state": {
+    "inventory": {
+      "sku-1": 10
+    }
+  },
+  "events": [
+    {
+      "event_id": "evt-a",
+      "operation_id": "sale-a",
+      "device_id": "device-a",
+      "entity_type": "inventory",
+      "entity_id": "sku-1",
+      "action": "sale",
+      "quantity": 7
+    },
+    {
+      "event_id": "evt-b",
+      "operation_id": "sale-b",
+      "device_id": "device-b",
+      "entity_type": "inventory",
+      "entity_id": "sku-1",
+      "action": "sale",
+      "quantity": 5
+    }
+  ],
+  "schedule": [
+    "evt-a",
+    "evt-b"
+  ],
+  "expected_faulty_result": -2,
+  "expected_corrected_result": 3,
+  "invariant": "inventory_quantity >= 0"
+}

@@ -1,0 +1,8 @@
+{
+  "case_id": "C05",
+  "name": "Task update with current version",
+  "expected_class": "CLEAN",
+  "current_version": 0,
+  "expected_version": 0,
+  "expected_next_version": 1
+}

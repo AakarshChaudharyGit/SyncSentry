@@ -1,0 +1,16 @@
+{
+  "case_id": "B03",
+  "name": "Dependent event delivered before prerequisite",
+  "expected_class": "FAULTY",
+  "event": {
+    "event_id": "event-B",
+    "depends_on": [
+      "event-A"
+    ]
+  },
+  "initially_applied_events": [],
+  "expected_faulty_status": "APPLIED",
+  "expected_corrected_status": "BLOCKED",
+  "after_prerequisite_status": "APPLIED",
+  "invariant": "causal dependencies must be satisfied before application"
+}

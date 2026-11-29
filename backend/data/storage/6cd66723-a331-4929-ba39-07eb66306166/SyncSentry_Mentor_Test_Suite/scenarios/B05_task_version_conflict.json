@@ -1,0 +1,29 @@
+{
+  "case_id": "B05",
+  "name": "Concurrent task stale version update",
+  "expected_class": "FAULTY",
+  "initial_task": {
+    "title": "Draft",
+    "completed": false,
+    "version": 0
+  },
+  "updates": [
+    {
+      "device_id": "device-a",
+      "expected_version": 0,
+      "title": "Device A edit"
+    },
+    {
+      "device_id": "device-b",
+      "expected_version": 0,
+      "title": "Device B edit"
+    }
+  ],
+  "expected_faulty_accepted_updates": 2,
+  "expected_corrected_statuses": [
+    "ACCEPTED",
+    "REJECTED"
+  ],
+  "expected_corrected_version": 1,
+  "invariant": "update.expected_version == current_task_version"
+}

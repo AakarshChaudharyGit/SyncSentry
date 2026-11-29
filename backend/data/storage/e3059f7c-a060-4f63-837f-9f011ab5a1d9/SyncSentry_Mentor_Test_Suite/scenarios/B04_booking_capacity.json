@@ -1,0 +1,20 @@
+{
+  "case_id": "B04",
+  "name": "Concurrent booking capacity race",
+  "expected_class": "FAULTY",
+  "capacity": 5,
+  "already_booked": 2,
+  "requests": [
+    {
+      "device_id": "device-a",
+      "seats": 3
+    },
+    {
+      "device_id": "device-b",
+      "seats": 3
+    }
+  ],
+  "expected_faulty_confirmed": 8,
+  "expected_corrected_confirmed": 5,
+  "invariant": "confirmed_bookings <= capacity"
+}

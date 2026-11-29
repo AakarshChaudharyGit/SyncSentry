@@ -1,0 +1,6 @@
+{
+  "initial_stock": 10,
+  "operation_id": "sale-unique",
+  "quantity": 4,
+  "expected_final_stock": 6
+}

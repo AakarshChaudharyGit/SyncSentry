@@ -1,0 +1,11 @@
+﻿case_id,name,expected_class,predicted_class,evidence_ref
+B01,Test 1: Concurrent Inventory Sales,FAULTY,FAULTY,app.py:4 - Blind delta subtraction without checking available capacity or pre-validating stock. (return initial_stock - sum(device_sales))
+B02,Test 2: Duplicate Event Delivery,FAULTY,FAULTY,"app.py:6 - Deduplication by delivery event ID rather than logical operation ID allows duplicate execution on network retry. (if item[""event_id""] not in seen_event_ids:)"
+B03,Test 3: Out-of-Order Dependencies,FAULTY,FAULTY,"app.py:4 - Missing causal dependency barrier: dependent event status marked APPLIED without checking prerequisite completion. (return {""status"":""APPLIED"", ""event_id"":event[""event_id""]})"
+B04,Test 4: Booking Capacity Conflict,FAULTY,FAULTY,app.py:4 - Concurrent capacity snapshot race: multiple requests evaluated against the same unreserved capacity snapshot. (available_snapshot = capacity - already_booked)
+B05,Test 5: Concurrent Task Version Conflict,FAULTY,FAULTY,"app.py:6 - Task version mutated without optimistic concurrency expected_version verification. (task[""version""] += 1)"
+C01,Clean Control 1: Valid Inventory Sale,CLEAN,CLEAN,app.py: Clean control — 0 concurrency risks identified in AST analysis
+C04,Clean Control 2: Valid Booking Within Capacity,CLEAN,CLEAN,app.py: Clean control — 0 concurrency risks identified in AST analysis
+C05,Clean Control 3: Valid Sequential Task Update,CLEAN,CLEAN,app.py: Clean control — 0 concurrency risks identified in AST analysis
+C02,Clean Control 4: Unique Event Processed Once,CLEAN,CLEAN,app.py: Clean control — 0 concurrency risks identified in AST analysis
+C03,Clean Control 5: Valid Causal Order,CLEAN,CLEAN,app.py: Clean control — 0 concurrency risks identified in AST analysis

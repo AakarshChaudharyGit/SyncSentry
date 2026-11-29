@@ -1,0 +1,9 @@
+{
+  "depends_on": [
+    "event-A"
+  ],
+  "applied_event_ids": [
+    "event-A"
+  ],
+  "expected_status": "APPLIED"
+}

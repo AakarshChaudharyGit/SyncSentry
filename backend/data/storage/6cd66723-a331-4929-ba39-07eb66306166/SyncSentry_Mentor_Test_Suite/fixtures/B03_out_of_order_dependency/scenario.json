@@ -1,0 +1,11 @@
+{
+  "event": {
+    "event_id": "event-B",
+    "depends_on": [
+      "event-A"
+    ]
+  },
+  "applied_event_ids": [],
+  "expected_status": "BLOCKED",
+  "faulty_observed_status": "APPLIED"
+}

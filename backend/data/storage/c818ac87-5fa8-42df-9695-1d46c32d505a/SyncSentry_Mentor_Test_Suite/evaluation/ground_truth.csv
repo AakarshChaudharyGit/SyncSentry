@@ -1,0 +1,11 @@
+case_id,name,expected_class,description
+B01,Inventory offline sales conflict,FAULTY,Initial stock 10. Offline sales 7 and 5 without validation cause negative stock -2.
+B02,Duplicate logical operation redelivery,FAULTY,Redelivery of logical operation sale-42 executes twice due to event-ID-only deduplication.
+B03,Dependent event delivered before prerequisite,FAULTY,Event-B applied immediately without checking prerequisite Event-A.
+B04,Concurrent booking capacity race,FAULTY,Two devices reserve 3 seats against stale available snapshot of 3 (capacity 5 - booked 2).
+B05,Concurrent task stale version update,FAULTY,Stale update overwrites task version without verifying expected_version.
+C01,Valid inventory sale,CLEAN,Clean control: sale of 4 units from stock 10 with non-negative validation.
+C02,Unique logical event,CLEAN,Clean control: unique operation sale-43 processed exactly once.
+C03,Dependency already satisfied,CLEAN,Clean control: Event-A satisfied before Event-B application.
+C04,Valid booking,CLEAN,Clean control: 3 seats booked within remaining capacity of 3.
+C05,Task update with current version,CLEAN,Clean control: update matches current version 0 and increments cleanly to 1.

@@ -1,0 +1,41 @@
+{
+  "name": "Offline Inventory Conflict",
+  "description": "Two offline devices sell from the same initial inventory snapshot.",
+  "initial_state": {
+    "inventory_quantity": 10,
+    "product": "Laptop"
+  },
+  "devices": [
+    {"device_id": "device-A", "connectivity": "offline"},
+    {"device_id": "device-B", "connectivity": "offline"}
+  ],
+  "events": [
+    {
+      "event_id": "evt-A-001",
+      "operation_id": "op-A-001",
+      "device_id": "device-A",
+      "type": "SALE",
+      "quantity": 7,
+      "sequence": 1
+    },
+    {
+      "event_id": "evt-B-001",
+      "operation_id": "op-B-001",
+      "device_id": "device-B",
+      "type": "SALE",
+      "quantity": 5,
+      "sequence": 2
+    }
+  ],
+  "invariants": [
+    {
+      "name": "Non-negative inventory",
+      "expression": "inventory_quantity >= 0",
+      "severity": "critical"
+    }
+  ],
+  "reconnection": {
+    "mode": "both_devices_reconnect",
+    "delivery_order": ["evt-A-001", "evt-B-001"]
+  }
+}

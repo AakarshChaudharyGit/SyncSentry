@@ -1,0 +1,5 @@
+{
+  "initial_stock": 10,
+  "quantity": 4,
+  "expected_final_stock": 6
+}

@@ -1,0 +1,6 @@
+{
+  "capacity": 5,
+  "already_booked": 2,
+  "requested": 3,
+  "expected_confirmed": 5
+}

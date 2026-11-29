@@ -1,0 +1,21 @@
+{
+  "case_id": "B02",
+  "name": "Duplicate logical operation redelivery",
+  "expected_class": "FAULTY",
+  "initial_stock": 10,
+  "deliveries": [
+    {
+      "event_id": "delivery-1",
+      "operation_id": "sale-42",
+      "quantity": 4
+    },
+    {
+      "event_id": "delivery-2",
+      "operation_id": "sale-42",
+      "quantity": 4
+    }
+  ],
+  "expected_faulty_result": 2,
+  "expected_corrected_result": 6,
+  "invariant": "one logical operation must have at most one effect"
+}

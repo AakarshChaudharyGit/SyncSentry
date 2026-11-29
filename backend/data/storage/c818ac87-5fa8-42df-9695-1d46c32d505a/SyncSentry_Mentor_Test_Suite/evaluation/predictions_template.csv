@@ -1,0 +1,11 @@
+case_id,name,expected_class,predicted_class,evidence_ref
+B01,Inventory offline sales conflict,FAULTY,NOT_RUN,
+B02,Duplicate logical operation redelivery,FAULTY,NOT_RUN,
+B03,Dependent event delivered before prerequisite,FAULTY,NOT_RUN,
+B04,Concurrent booking capacity race,FAULTY,NOT_RUN,
+B05,Concurrent task stale version update,FAULTY,NOT_RUN,
+C01,Valid inventory sale,CLEAN,NOT_RUN,
+C02,Unique logical event,CLEAN,NOT_RUN,
+C03,Dependency already satisfied,CLEAN,NOT_RUN,
+C04,Valid booking,CLEAN,NOT_RUN,
+C05,Task update with current version,CLEAN,NOT_RUN,

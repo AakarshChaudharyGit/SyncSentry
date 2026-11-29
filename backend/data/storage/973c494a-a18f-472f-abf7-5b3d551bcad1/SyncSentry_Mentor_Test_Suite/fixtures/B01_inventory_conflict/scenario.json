@@ -1,0 +1,9 @@
+{
+  "initial_stock": 10,
+  "device_sales": [
+    7,
+    5
+  ],
+  "expected_final_stock_minimum": 0,
+  "faulty_observed_stock": -2
+}

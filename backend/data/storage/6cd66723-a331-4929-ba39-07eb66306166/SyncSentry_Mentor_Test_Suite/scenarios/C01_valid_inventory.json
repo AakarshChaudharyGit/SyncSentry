@@ -1,0 +1,8 @@
+{
+  "case_id": "C01",
+  "name": "Valid inventory sale",
+  "expected_class": "CLEAN",
+  "initial_stock": 10,
+  "sale_quantity": 4,
+  "expected_final_stock": 6
+}

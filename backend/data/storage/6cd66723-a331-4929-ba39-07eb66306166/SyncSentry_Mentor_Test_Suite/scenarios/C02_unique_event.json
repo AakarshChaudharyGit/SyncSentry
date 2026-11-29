@@ -1,0 +1,12 @@
+{
+  "case_id": "C02",
+  "name": "Unique logical event",
+  "expected_class": "CLEAN",
+  "initial_stock": 10,
+  "event": {
+    "event_id": "delivery-3",
+    "operation_id": "sale-43",
+    "quantity": 4
+  },
+  "expected_final_stock": 6
+}
