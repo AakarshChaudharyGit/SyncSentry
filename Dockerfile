@@ -10,10 +10,11 @@ RUN chmod -R +x node_modules/.bin && npm run build
 
 # --- Stage 2: Backend & Final Image ---
 FROM python:3.13-slim
-WORKDIR /app/backend
+WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app/backend \
     PORT=8000
 
 # System dependencies
@@ -36,4 +37,4 @@ COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 # Expose API and web port
 EXPOSE 8000
 
-CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
