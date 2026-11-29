@@ -198,14 +198,26 @@ class SimulationRunCreate(BaseModel):
 
 class SimulationViolation(BaseModel):
     rule_id: str
+    rule_name: Optional[str] = None
     severity: str
     violation_type: str
+    title: Optional[str] = None
+    category: Optional[str] = "invariant_violation"
     affected_entity: Optional[str] = None
     affected_record: Optional[str] = None
+    relevant_event_ids: List[str] = []
+    device_ids: List[str] = []
     expected_condition: Optional[str] = None
     actual_result: Optional[str] = None
     step_number: Optional[int] = None
     explanation: str
+    source_file: Optional[str] = None
+    line_number: Optional[int] = None
+    code_evidence: Optional[str] = None
+    event_sequence: List[Dict[str, Any]] = []
+    suggested_steps: List[str] = []
+    replay_available: bool = True
+    verified_invariant_violation: bool = True
 
 class SimulationEventResponse(BaseModel):
     sequence_number: int
@@ -282,6 +294,83 @@ class ReportResponse(BaseModel):
 
 class ReportListResponse(BaseModel):
     items: List[ReportResponse]
+    total: int
+
+
+# Benchmark Lab Schemas
+class BenchmarkCreate(BaseModel):
+    name: str
+    description: Optional[str] = None
+    project_version: Optional[str] = "v1.0.0"
+    test_scenario_ids: List[str] = []
+    participant_id: Optional[str] = "developer"
+
+class BenchmarkRunCreate(BaseModel):
+    repeat_identifier: Optional[str] = "run-1"
+    manual_mode: Optional[str] = "timer"  # "timer" or "manual_entry"
+    manual_stage_timings: Dict[str, float] = {}
+    manual_total_seconds: float = 0.0
+    manual_notes: Optional[str] = None
+    manual_errors_identified: Optional[int] = 0
+    manual_errors_missed: Optional[int] = 0
+    manual_root_cause_result: Optional[str] = None
+    manual_verification_result: Optional[str] = None
+    syncsentry_manual_action_seconds: Optional[float] = 0.0
+    execute_syncsentry_suite: Optional[bool] = True
+
+class BenchmarkRunResponse(BaseModel):
+    id: str
+    benchmark_id: str
+    run_number: int
+    repeat_identifier: str
+    manual_mode: str
+    manual_stage_timings: Dict[str, float]
+    manual_total_seconds: float
+    manual_notes: Optional[str] = None
+    manual_errors_identified: int
+    manual_errors_missed: int
+    manual_root_cause_result: Optional[str] = None
+    manual_verification_result: Optional[str] = None
+    syncsentry_stage_timings: Dict[str, float]
+    syncsentry_total_seconds: float
+    syncsentry_manual_action_seconds: float
+    syncsentry_findings_count: int
+    syncsentry_verified_failures: int
+    syncsentry_false_positives: int
+    syncsentry_missed_failures: int
+    syncsentry_reproductions_count: int
+    syncsentry_replay_success_count: int
+    test_results: List[Dict[str, Any]]
+    time_saved_seconds: Optional[float] = None
+    time_saved_percentage: Optional[float] = None
+    precision: Optional[float] = None
+    recall: Optional[float] = None
+    created_at: datetime
+    completed_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class BenchmarkResponse(BaseModel):
+    id: str
+    project_id: str
+    name: str
+    description: Optional[str] = None
+    project_version: Optional[str] = None
+    test_scenario_ids: List[str]
+    participant_id: Optional[str] = None
+    status: str
+    created_at: datetime
+    updated_at: datetime
+    runs: List[BenchmarkRunResponse] = []
+
+    class Config:
+        from_attributes = True
+
+class BenchmarkListResponse(BaseModel):
+    items: List[BenchmarkResponse]
+    total: int
+
     total: int
 
 

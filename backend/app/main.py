@@ -11,6 +11,7 @@ from app.api.simulations import router as simulations_router
 from app.api.analysis import router as analysis_router
 from app.api.reports import router as reports_router
 from app.api.dashboard import router as dashboard_router
+from app.api.benchmarks import router as benchmarks_router
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -37,6 +38,7 @@ app.include_router(simulations_router)
 app.include_router(analysis_router)
 app.include_router(reports_router)
 app.include_router(dashboard_router)
+app.include_router(benchmarks_router)
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):

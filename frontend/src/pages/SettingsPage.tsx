@@ -1,148 +1,239 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
-import { Settings as SettingsIcon, Server, Cpu, ShieldCheck, Zap, Terminal, Activity, Database, Key } from 'lucide-react';
 import { HealthStatus } from '../types';
+import { PageHeader } from '../components/ui/PageHeader';
+import { useToast } from '../components/ui/ToastProvider';
+import { Server, Cpu, Zap, Save, BookOpen, RotateCcw } from 'lucide-react';
+import { tutorialStore } from '../utils/tutorialData';
 
-export const SettingsPage: React.FC = () => {
+interface SettingsPageProps {
+  defaultSeed: number;
+  onChangeDefaultSeed: (seed: number) => void;
+  onOpenTutorial?: () => void;
+  onRestartTour?: () => void;
+}
+
+export const SettingsPage: React.FC<SettingsPageProps> = ({
+  defaultSeed,
+  onChangeDefaultSeed,
+  onOpenTutorial,
+  onRestartTour,
+}) => {
+  const { notify } = useToast();
   const [health, setHealth] = useState<HealthStatus | null>(null);
+  const [seedInput, setSeedInput] = useState<number>(defaultSeed);
+  const [tutorialEnabled, setTutorialEnabled] = useState<boolean>(() => tutorialStore.isTutorialEnabled());
 
   useEffect(() => {
-    api.getHealth().then(setHealth).catch(() => {});
+    api.getHealth().then(setHealth).catch(() => setHealth(null));
   }, []);
 
+  const handleSaveSeed = (e: React.FormEvent) => {
+    e.preventDefault();
+    onChangeDefaultSeed(seedInput);
+    notify(`Default deterministic PRNG seed updated to ${seedInput}.`, 'success', 'SETTINGS SAVED');
+  };
+
+  const handleToggleTutorial = (enabled: boolean) => {
+    setTutorialEnabled(enabled);
+    tutorialStore.setTutorialEnabled(enabled);
+    notify(
+      enabled
+        ? 'Automatic tutorial guidance enabled.'
+        : 'Automatic tutorial guidance disabled (Help is still accessible manually).',
+      'info',
+      'TUTORIAL PREFERENCE'
+    );
+  };
+
+  const handleRestartTutorial = () => {
+    tutorialStore.resetTour();
+    tutorialStore.resetModuleProgress();
+    notify('Tutorial progress reset. Starting interactive tour...', 'success', 'TUTORIAL RESTARTED');
+    if (onRestartTour) {
+      onRestartTour();
+    }
+  };
+
   return (
-    <div className="space-y-8 max-w-5xl pb-12">
-      {/* Editorial Header */}
-      <div className="border-b border-white/5 pb-6">
-        <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-widest text-accent-cyan mb-2">
-          <Terminal className="h-3 w-3" />
-          <span>// CORE ENGINE CONFIGURATION & TELEMETRY</span>
-        </div>
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <h1 className="text-2xl lg:text-3xl font-display font-bold text-white tracking-tight">
-              System Specifications & Telemetry
-            </h1>
-            <p className="text-xs text-text-secondary mt-1 max-w-2xl leading-relaxed">
-              Verify local synchronization engine health, deterministic simulation parameters, database schemas, and AI rule synthesis providers.
-            </p>
-          </div>
-          <div className="flex items-center space-x-2 text-xs font-mono">
-            <span className="px-3 py-1 rounded-full bg-accent-lime/10 border border-accent-lime/20 text-accent-lime flex items-center space-x-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-accent-lime animate-pulse" />
-              <span>KERNEL: ACTIVE</span>
-            </span>
-          </div>
-        </div>
-      </div>
+    <div className="space-y-6 max-w-5xl">
+      <PageHeader
+        eyebrow="SYSTEM CONFIGURATION & TELEMETRY"
+        eyebrowColor="cyan"
+        title="Engine Settings"
+        subtitle="Inspect backend runtime status, configure default deterministic simulation seed, and review AI rule synthesis providers."
+      />
 
-      {/* Backend & Database Telemetry */}
-      <div className="p-6 rounded-2xl bg-midnight-surface/80 border border-white/10 shadow-xl space-y-5">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-display font-bold text-white flex items-center space-x-2">
+      {/* Runtime Telemetry */}
+      <div className="sentry-panel rounded-lg p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="flex items-center gap-2">
             <Server className="h-4 w-4 text-accent-lime" />
-            <span>Backend Runtime & Storage Infrastructure</span>
-          </h3>
-          <span className="text-[10px] font-mono text-text-muted">
-            ARCHITECTURE: ASYNCHRONOUS FASTAPI
-          </span>
+            <h3 className="font-tech font-bold text-sm text-white">Backend Runtime & Storage</h3>
+          </div>
+          <span className="sentry-tag text-txt-muted">FASTAPI · SQLALCHEMY</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 font-mono text-xs">
-          <div className="p-4 rounded-xl bg-midnight-card border border-white/5 space-y-1">
-            <span className="text-text-muted block text-[10px] uppercase tracking-wider">API SERVER STATUS</span>
-            <span className="text-accent-lime font-bold text-sm flex items-center space-x-1.5">
-              <span className="w-2 h-2 rounded-full bg-accent-lime" />
-              <span>{health?.status?.toUpperCase() || 'HEALTHY (200 OK)'}</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-xs">
+          <div className="p-4 rounded border border-border bg-surface-subtle">
+            <span className="sentry-tag text-[9px] text-txt-muted block">API STATUS</span>
+            <span
+              className={`font-bold text-sm mt-1 block ${
+                health?.status === 'healthy' ? 'text-accent-lime' : 'text-status-error'
+              }`}
+            >
+              {health?.status?.toUpperCase() || 'UNREACHABLE'}
             </span>
           </div>
-
-          <div className="p-4 rounded-xl bg-midnight-card border border-white/5 space-y-1">
-            <span className="text-text-muted block text-[10px] uppercase tracking-wider">DATABASE ENGINE</span>
-            <span className="text-white font-bold text-sm block">SQLite (WAL Mode)</span>
-            <span className="text-[10px] text-text-muted">Alembic Versioned Migrations</span>
+          <div className="p-4 rounded border border-border bg-surface-subtle">
+            <span className="sentry-tag text-[9px] text-txt-muted block">DATABASE</span>
+            <span className="text-white font-bold text-sm mt-1 block">
+              {health?.database?.toUpperCase() || 'SQLITE'}
+            </span>
           </div>
-
-          <div className="p-4 rounded-xl bg-midnight-card border border-white/5 space-y-1">
-            <span className="text-text-muted block text-[10px] uppercase tracking-wider">SYNCSENTRY SPEC</span>
-            <span className="text-accent-cyan font-bold text-sm block">v3.1.0 Protocol</span>
-            <span className="text-[10px] text-text-muted">13th Protocol Hackathon 2026</span>
+          <div className="p-4 rounded border border-border bg-surface-subtle">
+            <span className="sentry-tag text-[9px] text-txt-muted block">PLATFORM VERSION</span>
+            <span className="text-accent-cyan font-bold text-sm mt-1 block">
+              v{health?.version || '3.1.0'}
+            </span>
           </div>
-
-          <div className="p-4 rounded-xl bg-midnight-card border border-white/5 space-y-1">
-            <span className="text-text-muted block text-[10px] uppercase tracking-wider">SIMULATION ENGINE</span>
-            <span className="text-accent-violet font-bold text-sm block">Deterministic v1.0.0</span>
-            <span className="text-[10px] text-text-muted">PRNG Interleaving Core</span>
+          <div className="p-4 rounded border border-border bg-surface-subtle">
+            <span className="sentry-tag text-[9px] text-txt-muted block">SIMULATION CORE</span>
+            <span className="text-accent-violet font-bold text-sm mt-1 block">
+              Deterministic v1.0.0
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Deterministic PRNG Seed & Simulation Defaults */}
-      <div className="p-6 rounded-2xl bg-midnight-surface/80 border border-white/10 shadow-xl space-y-5">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-display font-bold text-white flex items-center space-x-2">
+      {/* Deterministic Seed Configuration */}
+      <form onSubmit={handleSaveSeed} className="sentry-panel rounded-lg p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="flex items-center gap-2">
             <Cpu className="h-4 w-4 text-accent-violet" />
-            <span>Deterministic Execution Parameters</span>
-          </h3>
-          <span className="text-[10px] font-mono text-text-muted">
-            BIT-EXACT REPRODUCIBILITY GUARANTEE
-          </span>
-        </div>
-
-        <div className="p-4 rounded-xl bg-midnight-card border border-white/5 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <span className="text-xs font-mono font-bold text-white block">
-                PSEUDO-RANDOM SEED: PRNG_SEED=42
-              </span>
-              <p className="text-xs text-text-secondary mt-1">
-                Guarantees exact byte-for-byte replayability of all network interleavings, device clock drifts, and concurrency races.
-              </p>
-            </div>
-            <div className="px-3 py-1.5 rounded-lg bg-midnight-surface border border-white/10 text-accent-lime font-mono text-xs font-bold self-start">
-              LOCKED: 42
-            </div>
+            <h3 className="font-tech font-bold text-sm text-white">Deterministic PRNG Seed</h3>
           </div>
-          <div className="text-[11px] font-mono text-text-muted border-t border-white/5 pt-2">
-            When replaying any simulation event trace with this seed, identical event orders, state transitions, and invariant violations are reproduced with 100% mathematical fidelity.
-          </div>
-        </div>
-      </div>
-
-      {/* AI Synthesis & Rule Discovery Provider */}
-      <div className="p-6 rounded-2xl bg-midnight-surface/80 border border-white/10 shadow-xl space-y-5">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-display font-bold text-white flex items-center space-x-2">
-            <Zap className="h-4 w-4 text-accent-lime" />
-            <span>AI Rule Synthesis & AST Extraction Architecture</span>
-          </h3>
-          <span className="text-[10px] font-mono text-text-muted">
-            HYBRID STATIC-AST + LLM INTERFACE
-          </span>
+          <span className="sentry-tag text-accent-lime">REPLAY GUARANTEE</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 rounded-xl bg-midnight-card border border-accent-lime/20 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-white">1. Local Deterministic Heuristic Core</span>
-              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-accent-lime/20 text-accent-lime font-bold">
-                ACTIVE (DEFAULT)
-              </span>
-            </div>
-            <p className="text-xs text-text-secondary leading-relaxed">
-              Zero external dependencies or API keys required. Analyzes Python AST node visitor trees to discover pre-conditions, stock decrements, and invariant boundaries in under 10ms.
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="flex-1 max-w-md">
+            <label className="block sentry-tag text-txt-muted mb-1.5">DEFAULT SIMULATION SEED</label>
+            <input
+              type="number"
+              value={seedInput}
+              onChange={(e) => setSeedInput(parseInt(e.target.value, 10) || 42)}
+              className="w-full px-3 py-2 rounded bg-surface-subtle border border-border text-accent-lime font-mono text-sm focus:border-accent-lime focus:outline-none"
+            />
+            <p className="text-xs text-txt-secondary mt-1.5">
+              Used as the default random_seed for new simulations and exact replay verification.
             </p>
           </div>
+          <button
+            type="submit"
+            className="px-4 py-2 rounded bg-accent-lime text-black font-tech font-bold text-xs hover:bg-[#d6ff70] flex items-center gap-1.5 self-start sm:self-end"
+          >
+            <Save className="h-3.5 w-3.5" />
+            <span>SAVE DEFAULT SEED</span>
+          </button>
+        </div>
+      </form>
 
-          <div className="p-4 rounded-xl bg-midnight-card border border-white/5 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-white">2. LLM Provider Gateway</span>
-              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-white/5 text-text-muted font-bold">
-                OPTIONAL PLUG-IN
-              </span>
+      {/* Tutorial & Onboarding Preferences */}
+      <div className="sentry-panel rounded-lg p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="flex items-center gap-2">
+            <BookOpen className="h-4 w-4 text-accent-lime" />
+            <h3 className="font-tech font-bold text-sm text-white">Tutorial & Guided Onboarding</h3>
+          </div>
+          <span className="sentry-tag text-accent-cyan">PREFERENCES</span>
+        </div>
+
+        <div className="space-y-4 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded border border-border bg-surface-subtle">
+            <div>
+              <div className="font-mono font-bold text-white">Automatic Guidance & Hints</div>
+              <div className="text-txt-secondary text-[11px] mt-0.5">
+                Enable contextual onboarding tips across pages. When turned off, manual Help is still available anytime.
+              </div>
             </div>
-            <p className="text-xs text-text-secondary leading-relaxed">
-              Configurable provider abstraction for external LLMs (Gemini, Claude, GPT-4). Automatically falls back to deterministic AST parser if network or keys are absent.
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleToggleTutorial(true)}
+                className={`px-3 py-1.5 rounded font-mono text-xs font-bold transition-colors ${
+                  tutorialEnabled
+                    ? 'bg-accent-lime text-black'
+                    : 'bg-surface-elevated text-txt-muted hover:text-white border border-border'
+                }`}
+              >
+                ON
+              </button>
+              <button
+                type="button"
+                onClick={() => handleToggleTutorial(false)}
+                className={`px-3 py-1.5 rounded font-mono text-xs font-bold transition-colors ${
+                  !tutorialEnabled
+                    ? 'bg-status-error/20 text-status-error border border-status-error/40'
+                    : 'bg-surface-elevated text-txt-muted hover:text-white border border-border'
+                }`}
+              >
+                OFF
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handleRestartTutorial}
+              className="px-3.5 py-2 rounded border border-border bg-surface-elevated text-white hover:text-accent-lime hover:border-accent-lime/40 text-xs font-mono font-semibold flex items-center gap-2 transition-colors"
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-accent-lime" />
+              <span>Restart Interactive Tour</span>
+            </button>
+
+            {onOpenTutorial && (
+              <button
+                type="button"
+                onClick={onOpenTutorial}
+                className="px-3.5 py-2 rounded border border-border bg-surface-elevated text-txt-secondary hover:text-white text-xs font-mono flex items-center gap-2 transition-colors"
+              >
+                <BookOpen className="h-3.5 w-3.5 text-accent-cyan" />
+                <span>Open Tutorial Centre (14 Modules)</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* AI Provider Architecture */}
+      <div className="sentry-panel rounded-lg p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="flex items-center gap-2">
+            <Zap className="h-4 w-4 text-accent-lime" />
+            <h3 className="font-tech font-bold text-sm text-white">Rule Discovery & AI Provider</h3>
+          </div>
+          <span className="sentry-tag text-txt-muted">HYBRID AST + LLM</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div className="p-4 rounded border border-accent-lime/30 bg-surface-subtle space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="font-mono font-bold text-white">Heuristic AST Analyzer</span>
+              <span className="sentry-tag text-accent-lime">ACTIVE</span>
+            </div>
+            <p className="text-txt-secondary leading-relaxed">
+              Local deterministic parser inspects Python, TypeScript, and JavaScript ASTs without requiring external API keys.
+            </p>
+          </div>
+          <div className="p-4 rounded border border-border bg-surface-subtle space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="font-mono font-bold text-white">External LLM Gateway</span>
+              <span className="sentry-tag text-txt-muted">ENV CONFIGURED</span>
+            </div>
+            <p className="text-txt-secondary leading-relaxed">
+              Configured via backend environment variables (`AI_PROVIDER`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) with automatic heuristic fallback.
             </p>
           </div>
         </div>

@@ -230,6 +230,11 @@ class DeterministicSimulator:
             prev_auth_state = copy.deepcopy(context.authoritative_state)
 
             # 2. Process via selected strategy
+            if event.causal_dependencies:
+                missing = [d for d in event.causal_dependencies if d not in context.processed_events]
+                if missing:
+                    context.out_of_order_events.append({"event_id": event.event_id, "missing": missing[0]})
+
             outcome = strategy.process_event(context, event, logical_time)
 
             # 3. Check invariants at after_commit checkpoint
@@ -239,7 +244,9 @@ class DeterministicSimulator:
                 step_number=step_counter,
                 context_data={
                     "lost_operations": context.lost_operations,
-                    "accepted_operations": context.accepted_operations
+                    "accepted_operations": context.accepted_operations,
+                    "rejected_operations": context.rejected_operations,
+                    "out_of_order_events": context.out_of_order_events
                 }
             )
             all_violations.extend(step_violations)
@@ -283,6 +290,38 @@ class DeterministicSimulator:
             }
         )
         all_violations.extend(quiescence_violations)
+
+        # Enrich all violations with event sequence summary and trace context
+        trace_summary = [
+            {
+                "step": t.step,
+                "logical_time": t.logical_time,
+                "event_id": t.event_id,
+                "operation_id": t.operation_id,
+                "device_id": t.device_id,
+                "action": t.action,
+                "status": t.status,
+                "explanation": t.explanation
+            }
+            for t in trace
+        ]
+        for v in all_violations:
+            if not v.event_sequence:
+                v.event_sequence = trace_summary
+            if not v.relevant_event_ids:
+                v.relevant_event_ids = [t.event_id for t in trace if t.action != "OFFLINE_SALE_RECORDED"]
+            if not v.device_ids:
+                v.device_ids = list(self.devices.keys())
+
+        # Attach source file and evidence location when available
+        for v in all_violations:
+            rule_match = next((r for r in self.approved_rules if r.get("id") == v.rule_id or r.get("name") == v.rule_name), None)
+            if rule_match and rule_match.get("source_file"):
+                v.source_file = rule_match.get("source_file")
+                v.line_number = rule_match.get("start_line")
+            elif not v.source_file:
+                # Explicitly indicate when source file was not pinpointed via static AST
+                v.source_file = "Evidence location not available in static AST"
 
         # Convergence analysis
         # Check if devices reached expected consistent view

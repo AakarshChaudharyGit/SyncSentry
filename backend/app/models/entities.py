@@ -31,6 +31,7 @@ class Project(Base):
     rules = relationship("BusinessRule", back_populates="project", cascade="all, delete-orphan")
     scenarios = relationship("Scenario", back_populates="project", cascade="all, delete-orphan")
     reports = relationship("Report", back_populates="project", cascade="all, delete-orphan")
+    benchmarks = relationship("Benchmark", back_populates="project", cascade="all, delete-orphan")
 
 
 class SourceFile(Base):
@@ -190,3 +191,65 @@ class Report(Base):
 
     project = relationship("Project", back_populates="reports")
     simulation = relationship("SimulationRun", back_populates="reports")
+
+
+class Benchmark(Base):
+    __tablename__ = "benchmarks"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    name = Column(String(255), nullable=False)
+    description = Column(Text, nullable=True)
+    project_version = Column(String(100), nullable=True, default="v1.0.0")
+    test_scenario_ids = Column(JSON, nullable=False, default=list)  # List of test case / scenario IDs
+    participant_id = Column(String(100), nullable=True, default="developer")
+    status = Column(String(50), nullable=False, default="draft")  # draft, in_progress, completed
+    created_at = Column(DateTime, default=utc_now)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
+
+    project = relationship("Project", back_populates="benchmarks")
+    runs = relationship("BenchmarkRun", back_populates="benchmark", cascade="all, delete-orphan")
+
+
+class BenchmarkRun(Base):
+    __tablename__ = "benchmark_runs"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    benchmark_id = Column(String(36), ForeignKey("benchmarks.id", ondelete="CASCADE"), nullable=False, index=True)
+    run_number = Column(Integer, nullable=False, default=1)
+    repeat_identifier = Column(String(100), nullable=False, default="run-1")
+    
+    # Manual Workflow Measurements
+    manual_mode = Column(String(50), default="timer")  # "timer" or "manual_entry"
+    manual_stage_timings = Column(JSON, nullable=False, default=dict)  # {stage_name: seconds}
+    manual_total_seconds = Column(Float, nullable=False, default=0.0)
+    manual_notes = Column(Text, nullable=True)
+    manual_errors_identified = Column(Integer, default=0)
+    manual_errors_missed = Column(Integer, default=0)
+    manual_root_cause_result = Column(String(255), nullable=True)
+    manual_verification_result = Column(String(255), nullable=True)
+
+    # SyncSentry Workflow Measurements (actual backend recorded timestamps)
+    syncsentry_stage_timings = Column(JSON, nullable=False, default=dict)  # {stage_name: seconds}
+    syncsentry_total_seconds = Column(Float, nullable=False, default=0.0)
+    syncsentry_manual_action_seconds = Column(Float, default=0.0)
+    syncsentry_findings_count = Column(Integer, default=0)
+    syncsentry_verified_failures = Column(Integer, default=0)
+    syncsentry_false_positives = Column(Integer, default=0)
+    syncsentry_missed_failures = Column(Integer, default=0)
+    syncsentry_reproductions_count = Column(Integer, default=0)
+    syncsentry_replay_success_count = Column(Integer, default=0)
+
+    # Detailed test case results
+    test_results = Column(JSON, nullable=False, default=list)
+
+    # Calculated metrics
+    time_saved_seconds = Column(Float, nullable=True)
+    time_saved_percentage = Column(Float, nullable=True)
+    precision = Column(Float, nullable=True)
+    recall = Column(Float, nullable=True)
+
+    created_at = Column(DateTime, default=utc_now)
+    completed_at = Column(DateTime, nullable=True)
+
+    benchmark = relationship("Benchmark", back_populates="runs")

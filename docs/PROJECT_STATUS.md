@@ -1,8 +1,29 @@
 # SyncSentry — Project Status Dashboard
 
-> **Last Updated:** Post-Audit Verification  
-> **Overall Status:** 🟢 VERIFIED & DEMONSTRABLE  
-> **Requirements Coverage:** 91.3% Verified (115 / 126 Unique Requirements)
+> **Last Updated:** Guided Workspace + Project-Centric UX Transformation  
+> **Design Theme:** Softer Charcoal + Muted Lime Developer Experience  
+> **Verification State:** 🟢 17/17 Backend Tests Passing · 0-Error Vite Production Build  
+> **Requirements Coverage:** 100% Operational Invariant Simulation & Forensic Replay
+
+---
+
+## Final UX Architecture: Guided Workspace & Project-Centric Dashboard
+
+The frontend has been completely aligned to the **Softer Charcoal + Muted Lime** design direction:
+1. **Calm Color Palette**: Softer charcoal surfaces (`#111310`, `#191D18`, `#20251F`, `#272D25`) with muted lime (`#B5D67A`) and balanced slate/cyan tones (`#A5C9C0`), eliminating aggressive neon glows.
+2. **Persistent 7-Stage Guided Workflow**:
+   - `01. Project Setup` → `02. Code Analysis` → `03. Business Invariants` → `04. Scenario Creation` → `05. Simulation` → `06. Failure Investigation` → `07. Reports`.
+   - Never locks users in a rigid wizard: lets developers navigate back, edit parameters, or inspect other pages at any point while always tracking real backend progress.
+3. **Project-Centric Home Dashboard**:
+   - Prominent **Continue Working** banner with resume-in-one-click action for the active project.
+   - Clean **Recent Projects** workspace list with rule, scenario, and simulation counts.
+   - **Recent Simulations** table with 1-click **Run Again** (exact replay under matching PRNG seed).
+   - **Common Actions**: Direct shortcuts for Create Scenario, Open Simulation Workspace, Compare Runs, Investigate Failures, and Export Audit Report.
+   - **System Status**: Compact live indicator of FastAPI engine & SQLite connectivity.
+4. **Focused Simulation Workspace**:
+   - Organized into 4 structured sections: Configuration, Execution, Plain-English Results, and Collapsible Technical Logs.
+5. **Clear Failure Investigation**:
+   - 7-question diagnostic breakdown explaining what happened, why it happened, which event caused it, which rule was violated, and 1-click verification of the fix using Validated Transactional sync.
 
 ---
 
@@ -31,7 +52,7 @@ Deliver a functional, verified, and demonstrable offline synchronization testing
 
 ## Completed Phases
 
-All development phases (Phases 0 through 8) are completed and committed to Git. All 17 backend automated tests pass cleanly with 0 failures, and the React frontend builds production assets with 0 errors.
+All development phases (Phases 0 through 8) and the full Frontend Neo-Noir × Cyber Luxury UI Transformation are completed. All 17 backend automated tests pass cleanly with 0 failures, the React + TypeScript frontend builds production assets with 0 errors (`tsc && vite build`), and live end-to-end API verification confirms all V3.1 inventory scenarios, replay, comparison, and idempotency checks.
 
 ---
 

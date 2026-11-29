@@ -33,6 +33,7 @@ class StrategyContext:
         self.rejected_operations: List[str] = []
         self.lost_operations: List[str] = []
         self.duplicate_deliveries_count: int = 0
+        self.out_of_order_events: List[Dict[str, Any]] = []
 
 
 class BaseSyncStrategy(ABC):

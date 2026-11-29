@@ -10,12 +10,71 @@ from app.schemas.schemas import AnalysisRunResponse
 router = APIRouter(tags=["analysis"])
 
 @router.post("/api/projects/{project_id}/analysis-runs", response_model=AnalysisRunResponse, status_code=status.HTTP_202_ACCEPTED)
-def trigger_analysis(project_id: str, db: Session = Depends(get_db)):
+def trigger_analysis(project_id: str, scope: str = "all", db: Session = Depends(get_db)):
+    """
+    Triggers static code analysis across source files.
+    Supports clear analysis scope:
+    - 'all': full project analysis
+    - 'src': application source code only (excludes docs, evaluation scripts, and raw scenarios)
+    - 'fixtures': isolated test fixture applications
+    - 'faulty': faulty implementation fixtures only
+    - 'clean': clean control fixtures only
+    """
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(status_code=404, detail={"code": "PROJECT_NOT_FOUND", "message": "Project not found."})
 
-    source_files = db.query(SourceFile).filter(SourceFile.project_id == project_id).all()
+    query = db.query(SourceFile).filter(SourceFile.project_id == project_id)
+    all_files = query.all()
+
+    # Scope filtering
+    scope_lower = scope.lower().strip()
+    norm_path = lambda p: p.replace("\\", "/")
+
+    if scope_lower.startswith("fixture:"):
+        fixture_target = scope_lower.split(":", 1)[1]
+        source_files = [
+            sf for sf in all_files
+            if f"fixtures/{fixture_target}" in norm_path(sf.relative_path).lower()
+            and sf.relative_path.endswith((".py", ".js", ".ts"))
+        ]
+    elif scope_lower in ["b01", "b02", "b03", "b04", "b05", "c01", "c02", "c03", "c04", "c05"]:
+        source_files = [
+            sf for sf in all_files
+            if f"/{scope_lower}_" in norm_path(sf.relative_path).lower()
+            and sf.relative_path.endswith((".py", ".js", ".ts"))
+        ]
+    elif scope_lower == "src":
+        source_files = [
+            sf for sf in all_files
+            if ("/src/" in norm_path(sf.relative_path) or norm_path(sf.relative_path).startswith("src/"))
+            and sf.relative_path.endswith((".py", ".js", ".ts"))
+        ]
+    elif scope_lower == "faulty":
+        source_files = [
+            sf for sf in all_files
+            if any(k in norm_path(sf.relative_path).lower() for k in ["/faulty", "/b01_", "/b02_", "/b03_", "/b04_", "/b05_"])
+            and sf.relative_path.endswith((".py", ".js", ".ts"))
+        ]
+    elif scope_lower == "clean":
+        source_files = [
+            sf for sf in all_files
+            if any(k in norm_path(sf.relative_path).lower() for k in ["/clean", "/c01_", "/c02_", "/c03_", "/c04_", "/c05_"])
+            and sf.relative_path.endswith((".py", ".js", ".ts"))
+        ]
+    elif scope_lower == "fixtures":
+        source_files = [
+            sf for sf in all_files
+            if "fixtures" in norm_path(sf.relative_path).lower()
+            and sf.relative_path.endswith((".py", ".js", ".ts"))
+        ]
+    else:
+        # 'all': full project analysis, excluding documentation, test runners, and evaluation scripts
+        source_files = [
+            sf for sf in all_files
+            if sf.relative_path.endswith((".py", ".js", ".ts"))
+            and not any(x in norm_path(sf.relative_path).lower() for x in ["/docs/", "/evaluation/", "/tests/", ".md", ".json", ".csv"])
+        ]
 
     # Create AnalysisRun
     run = AnalysisRun(

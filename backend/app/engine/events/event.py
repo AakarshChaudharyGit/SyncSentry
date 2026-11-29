@@ -11,6 +11,8 @@ class EventLifecycleState(str, Enum):
     PROCESSING = "PROCESSING"
     ACCEPTED = "ACCEPTED"
     REJECTED = "REJECTED"
+    BLOCKED = "BLOCKED"
+    WAITING = "WAITING"
     APPLIED = "APPLIED"
     RECONCILED = "RECONCILED"
 
@@ -19,8 +21,15 @@ VALID_TRANSITIONS = {
     EventLifecycleState.CREATED: [EventLifecycleState.LOCAL_PENDING],
     EventLifecycleState.LOCAL_PENDING: [EventLifecycleState.DELIVERED],
     EventLifecycleState.DELIVERED: [EventLifecycleState.RECEIVED],
-    EventLifecycleState.RECEIVED: [EventLifecycleState.PROCESSING],
-    EventLifecycleState.PROCESSING: [EventLifecycleState.ACCEPTED, EventLifecycleState.REJECTED],
+    EventLifecycleState.RECEIVED: [EventLifecycleState.PROCESSING, EventLifecycleState.BLOCKED, EventLifecycleState.WAITING],
+    EventLifecycleState.PROCESSING: [
+        EventLifecycleState.ACCEPTED,
+        EventLifecycleState.REJECTED,
+        EventLifecycleState.BLOCKED,
+        EventLifecycleState.WAITING
+    ],
+    EventLifecycleState.BLOCKED: [EventLifecycleState.PROCESSING, EventLifecycleState.WAITING, EventLifecycleState.REJECTED],
+    EventLifecycleState.WAITING: [EventLifecycleState.PROCESSING, EventLifecycleState.BLOCKED, EventLifecycleState.REJECTED],
     EventLifecycleState.ACCEPTED: [EventLifecycleState.APPLIED],
     EventLifecycleState.APPLIED: [EventLifecycleState.RECONCILED],
     EventLifecycleState.REJECTED: [EventLifecycleState.RECONCILED],
