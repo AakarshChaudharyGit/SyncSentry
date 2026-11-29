@@ -10,7 +10,7 @@ RUN chmod -R +x node_modules/.bin && npm run build
 
 # --- Stage 2: Backend & Final Image ---
 FROM python:3.13-slim
-WORKDIR /app
+WORKDIR /app/backend
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
